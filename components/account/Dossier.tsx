@@ -162,7 +162,7 @@ export default function Dossier({
             </div>
             <button
               type="submit"
-              className={`${accountAction} w-full md:w-auto px-10 py-3.5 tracking-[0.25em]`}
+              className={`${accountAction} mt-6 w-full md:w-auto px-10 py-3.5 tracking-[0.25em]`}
             >
               {saving ? (
                 <Loader2 size={14} className="animate-spin" />

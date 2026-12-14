@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { cache } from "react";
-import { getProdcutInfoBySlug } from "@/lib";
+import { getCategoryBySlugOrId, getProdcutInfoBySlug } from "@/lib";
 import { notFound } from "next/navigation";
 import ProductInformation from "./ProductInformation";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -92,6 +92,12 @@ const Page = async ({
     ? currentProduct.variants.find((variant) => variant.id === requestedVariant)
     : currentProduct.variants[0];
   if (!selected || currentProduct.isArchived) notFound();
+  const primaryCategory = currentProduct.categoryId1
+    ? await getCategoryBySlugOrId(currentProduct.categoryId1)
+    : null;
+  const productCategory = primaryCategory ?? (currentProduct.categoryId2
+    ? await getCategoryBySlugOrId(currentProduct.categoryId2)
+    : null);
   const safeProductData = {
     ...currentProduct,
     variantId: selected.id,
@@ -108,7 +114,12 @@ const Page = async ({
     <>
       <Breadcrumbs
         items={[
-          { label: "Product", href: "/product" },
+          {
+            label: productCategory?.name || "Category",
+            href: productCategory
+              ? `/category/${productCategory.slug || productCategory.id}`
+              : "/category",
+          },
           { label: currentProduct.name || "Product" },
         ]}
       />

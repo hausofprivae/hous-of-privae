@@ -18,6 +18,7 @@ import { useIsMobile } from "@/src/hooks/use-mobile";
 import { CartProduct } from "@/types";
 import Autoplay from "embla-carousel-autoplay";
 import Image from "next/image";
+import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -50,7 +51,6 @@ import {
 } from "lucide-react";
 import { ButtonGroup, ButtonGroupText } from "@/components/ui/button-group";
 import { Button } from "@/components/ui/button";
-import TailoredFitFormModal from "@/components/productCustomization";
 import SizeGuideSheet from "@/components/sizeChartSheet";
 import { useCurrency } from "@/contextCurrencyContext";
 import { useRouter } from "next/navigation";
@@ -252,12 +252,15 @@ const ProductAbout = ({ productData }: { productData: Product }) => {
   const { addItemToWishlist, productWishlist, removeItemFromWishlist } =
     userWishlistStore();
   const productColors = productData.variants;
+  const orderedSizes = ["xs", "s", "m", "l", "xl", "xxl"].filter(
+    (size) => productData.sizes?.includes(size),
+  );
   const [selectedColor, setSelectedColor] = useState(
     productData.variants.find((variant) => variant.id === productData.variantId)
       ?.color ?? "",
   );
   const [selectedSize, setSelectedSize] = useState<string | null>(
-    productData.sizes?.[0] ?? null,
+    orderedSizes[0] ?? null,
   );
   const [selectedVariant, setSelectedVariant] = useState<
     "stitched" | "unstitched"
@@ -610,20 +613,22 @@ const ProductAbout = ({ productData }: { productData: Product }) => {
                 Select Size
               </p>
               <div className="flex  gap-3 text-xs text-primary">
-                <TailoredFitFormModal />
+                <Button asChild className="text-xs underline h-fit py-0" variant="link">
+                  <Link href="/privae-fit/">Privae Fit</Link>
+                </Button>
                 {/* <span className="text-neutral-300">·</span> */}
                 <SizeGuideSheet />
               </div>
             </div>
             <div className="flex gap-2 flex-wrap">
-              {(productData.sizes ?? []).map((size: string) => (
+              {orderedSizes.map((size: string) => (
                 <button
                   key={size}
                   onClick={() => setSelectedSize(size)}
-                  className={`w-fit px-4 h-10 border text-xs font-medium uppercase transition ${
+                  className={`w-fit px-4 h-10 border text-xs font-medium uppercase transition hover:bg-primary hover:text-primary-foreground hover:border-primary ${
                     selectedSize === size
                       ? "border-primary text-primary"
-                      : "border-neutral-200 text-neutral-600 hover:border-neutral-400"
+                      : "border-neutral-200 text-neutral-600"
                   }`}
                 >
                   {size}

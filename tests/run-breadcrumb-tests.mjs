@@ -86,8 +86,14 @@ globalThis.breadcrumbCategory = null;
 verify(documentFor(await category.default(categoryParams), "/category/missing"), ["Home", "Category", "Category unavailable"], ["/", "/category"]);
 
 const product = await load(`${root}/product/[slug]/page.tsx`);
-globalThis.breadcrumbProducts = [{ id: "piece", name: "The Lilac & Gold Set", variants: [{ id: "gold", bannerImage: "/gold.jpg" }] }];
-verify(documentFor(await product.default(params("lilac-set")), "/product/lilac-set/"), ["Home", "Product", "The Lilac & Gold Set"], ["/", "/product"]);
+globalThis.breadcrumbCategory = { id: "category-uuid", slug: "occasion-wear", name: "Occasion Wear" };
+globalThis.breadcrumbProducts = [{ id: "piece", name: "The Lilac & Gold Set", categoryId1: "category-uuid", variants: [{ id: "gold", bannerImage: "/gold.jpg" }] }];
+verify(documentFor(await product.default(params("lilac-set")), "/product/lilac-set/"), ["Home", "Occasion Wear", "The Lilac & Gold Set"], ["/", "/category/occasion-wear"]);
+globalThis.breadcrumbProducts[0].categoryId1 = null;
+globalThis.breadcrumbProducts[0].categoryId2 = "category-uuid";
+verify(documentFor(await product.default(params("lilac-set")), "/product/lilac-set/"), ["Home", "Occasion Wear", "The Lilac & Gold Set"], ["/", "/category/occasion-wear"]);
+globalThis.breadcrumbCategory = null;
+verify(documentFor(await product.default(params("lilac-set")), "/product/lilac-set/"), ["Home", "Category", "The Lilac & Gold Set"], ["/", "/category"]);
 globalThis.breadcrumbProducts = [];
 verify(documentFor(await product.default(params("missing")), "/product/missing/"), ["Home", "Product", "Product unavailable"], ["/", "/product"]);
 

@@ -4,6 +4,7 @@ import { z } from "zod";
 
 const measureSchema = z.object({
   mode: z.literal("measure"),
+  productName: z.string().trim().max(240).optional().or(z.literal("")),
   fullName: z.string().trim().optional().or(z.literal("")),
   phone: z.string().trim().optional().or(z.literal("")),
   email: z.string().trim().optional().or(z.literal("")),
@@ -66,6 +67,7 @@ export async function POST(req: Request) {
         data.mode === "measure"
           ? {
               Mode: "Provide Measurements",
+              "Product Name": data.productName,
               "Full Name": data.fullName,
               Phone: data.phone,
               Email: data.email,

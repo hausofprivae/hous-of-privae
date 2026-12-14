@@ -24,6 +24,7 @@ const STUDIO_MAPS_URL =
 type Mode = "measure" | "studio";
 
 const initialMeasureForm = {
+  productName: "",
   fullName: "",
   phone: "",
   email: "",
@@ -309,6 +310,24 @@ export default function PrivaeFitForm() {
             }}
             className="space-y-8"
           >
+            <div>
+              <label
+                htmlFor="privae-fit-product-name"
+                className="block text-xs font-body uppercase tracking-[0.1em] text-muted-foreground mb-1.5"
+              >
+                Product Name
+              </label>
+              <input
+                id="privae-fit-product-name"
+                type="text"
+                name="productName"
+                value={formData.productName}
+                onChange={handleChange}
+                maxLength={240}
+                placeholder="Enter the product name"
+                className="w-full border border-border bg-background px-3 py-2.5 text-sm font-body text-foreground focus:outline-none focus:border-primary transition-colors"
+              />
+            </div>
             <SavedMeasurementPicker
               onSelect={(measurement) => {
                 const value = (number: number | null) =>
