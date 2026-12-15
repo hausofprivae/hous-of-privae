@@ -36,7 +36,7 @@ const ProductCarousel = async () => {
             href="/new-arrivals"
             className="group inline-flex items-center gap-2 border border-primary text-primary px-10 py-3 text-xs tracking-[0.2em] uppercase font-body hover:bg-primary hover:text-primary-foreground transition-all duration-300"
           >
-            VIEW ALL NEW ARRIVALS
+            EXPLORE NEW ARRIVALS
             <span
               aria-hidden="true"
               className="transition-transform duration-300 group-hover:translate-x-1"
