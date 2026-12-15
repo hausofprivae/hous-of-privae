@@ -32,7 +32,7 @@ const NotesFromJaipur = () => {
                             {body}
                         </p>
                         <div className="mt-8 flex flex-col items-center gap-1">
-                            <span className="block w-12 h-px bg-gold/40 mb-3" />
+                            <span className="gold-rule-spacing block w-12 h-px bg-gold/40" />
                             <p className="font-heading italic text-sm md:text-base text-primary">{signature}</p>
                             <p className="text-[10px] tracking-[0.28em] uppercase text-muted-foreground font-body mt-1">
                                 {date}

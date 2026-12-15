@@ -17,7 +17,7 @@ export default async function CollectionPage() {
         <header className="text-center pt-6 pb-14 md:pt-10 md:pb-20">
           <p className="text-gold font-body text-[10px] md:text-xs tracking-[0.35em] uppercase">The House Archive</p>
           <h1 className="font-heading text-5xl md:text-7xl mt-4">The Collections</h1>
-          <div className="w-12 h-px bg-gold/60 mx-auto my-6" />
+          <div className="gold-rule-spacing w-12 h-px bg-gold/60 mx-auto" />
           <p className="font-body font-light text-muted-foreground text-sm md:text-lg leading-relaxed max-w-5xl mx-auto">Each chapter of the house, gathered in one place. Step into a collection to see every piece within it.</p>
         </header>
         {collections.length ? <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-12">

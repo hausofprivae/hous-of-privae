@@ -15,8 +15,13 @@
 .section-rule {
   width: 80px;
   height: 1px;
-  margin: 0 auto;
+  margin-inline: auto;
   background-color: hsl(var(--gold) / 0.45);
+}
+
+.section-rule,
+.gold-rule-spacing {
+  margin-block: clamp(2rem, 4vw, 3rem);
 }
 .eyebrow {
   font-family: var(--font-body);
@@ -524,16 +529,17 @@
 }
 
 .heading-rule {
+  --gold-rule-gap: clamp(1.5rem, 3vw, 2rem);
   position: relative;
   display: inline-block;
-  padding-bottom: 14px;
+  padding-bottom: calc(var(--gold-rule-gap) * 2 + 1px);
 }
 
 .heading-rule::after {
   content: "";
   position: absolute;
   left: 50%;
-  bottom: 0;
+  bottom: var(--gold-rule-gap);
   transform: translateX(-50%);
   width: 36px;
   height: 1px;

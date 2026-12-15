@@ -55,7 +55,7 @@ export default function GiftingPage() {
         <h1 className="font-heading text-4xl md:text-6xl mb-6">
           Privae Experience — Gift Card
         </h1>
-        <div className="h-px w-14 mx-auto bg-gold/60 mb-6" />
+        <div className="gold-rule-spacing h-px w-14 mx-auto bg-gold/60" />
         <p className="text-white/80 font-body text-sm md:text-base max-w-2xl mx-auto leading-relaxed mb-4">
           An invitation into the world of Haus of Privae. A gift of elegance,
           thoughtfulness, and the joy of discovering a piece that feels entirely
