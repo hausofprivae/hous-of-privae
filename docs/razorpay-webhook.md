@@ -10,7 +10,7 @@ For the Haus of Privae domain, use `https://www.hausofprivae.com/api/razorpay/we
    - `NEXT_PUBLIC_RAZORPAY_KEY_ID`
    - `RAZORPAY_KEY_SECRET`
    - `RAZORPAY_WEBHOOK_SECRET`: a separate random secret, matching the webhook's Secret field in Razorpay. Never prefix this with `NEXT_PUBLIC_`.
-   - Existing SES email settings: `NEXT_PUBLIC_S3_ACCESS_KEY`, `NEXT_S3_SECRET_KEY`, `NEXT_PUBLIC_S3_REGION`, and optionally `ADMIN_EMAIL_ID`.
+   - Existing SES email settings: `NEXT_PUBLIC_S3_ACCESS_KEY`, `NEXT_S3_SECRET_KEY`, and `NEXT_PUBLIC_S3_REGION`. All platform admin email notifications are sent to `privaecare@hausofprivae.com`.
 3. Deploy. In Razorpay Dashboard, add the public HTTPS endpoint under Webhooks and select `payment.captured`, `order.paid`, `payment.failed`, and `payment.authorized`.
 4. Configure automatic payment capture in Razorpay. Authorization alone does not confirm an order or send email.
 5. Test with matching Razorpay test keys and a Test-mode webhook first. Live mode requires its own matching configuration. Ensure SES can send from `no-reply@hausofprivae.com` to your customers (SES sandbox restrictions still apply).

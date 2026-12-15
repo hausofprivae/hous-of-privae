@@ -39,18 +39,29 @@ export default function DeliveryEstimateLookup({
     request.current = controller;
     setResult({ status: "loading" });
 
+    let requestId: string | null = null;
+    let httpStatus: number | undefined;
     try {
       const response = await fetch(
         `/api/delivery-estimate/?pincode=${pincode}`,
         {
           signal: controller.signal,
+          headers: { "X-Delivery-Estimate-Source": productPage ? "pdp" : "checkout" },
         },
       );
+      requestId = response.headers.get("X-Request-ID");
+      httpStatus = response.status;
       if (!response.ok) throw new Error("Estimate unavailable");
       const result: DeliveryEstimate = await response.json();
+      if (result.status === "unavailable") {
+        console.warn("Delivery estimate unavailable", { requestId, httpStatus });
+      }
       if (!controller.signal.aborted) setResult(result);
     } catch {
-      if (!controller.signal.aborted) setResult({ status: "unavailable" });
+      if (!controller.signal.aborted) {
+        console.error("Delivery estimate request failed", { requestId, httpStatus });
+        setResult({ status: "unavailable" });
+      }
     }
   }
 

@@ -4,10 +4,7 @@ import { escapeHtml } from "./html";
 import { statusLabel } from "@/lib/orders/status";
 
 const FROM_EMAIL = "no-reply@hausofprivae.com";
-const ADMIN_EMAIL =
-  process.env.ADMIN_EMAIL_ID ??
-  process.env.ADMIN_EMAIL ??
-  "hausofprivae@gmail.com";
+const ADMIN_EMAIL = "privaecare@hausofprivae.com";
 
 type OrderEmailItem = {
   productId?: string;
