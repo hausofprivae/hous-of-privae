@@ -1,4 +1,7 @@
 import { orderTable, orderItemsTable, productTable } from "../../db/schema";
+import { formatOrderNumber, orderNumberYear } from "../../lib/orders/reference";
+let sequence = 0;
+export async function allocateOrderNumber() { return formatOrderNumber(orderNumberYear(), ++sequence); }
 
 export const productId = "00000000-0000-4000-8000-000000000001";
 export const variantId = "00000000-0000-4000-8000-000000000010";

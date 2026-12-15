@@ -21,6 +21,7 @@ type OrderEmailItem = {
 
 export type OrderEmailInput = {
   orderId: string;
+  orderNumber: string;
   user: {
     name?: string;
     email: string;
@@ -124,7 +125,7 @@ function htmlOrderSummary(input: OrderEmailInput, title: string) {
   return `
     <div style="font-family:Arial,sans-serif;color:#241719;line-height:1.6;">
       <h2>${title}</h2>
-      <p><strong>Order ID:</strong> ${input.orderId}</p>
+      <p><strong>Order ID:</strong> ${escapeHtml(input.orderNumber)}</p>
       <p><strong>Customer:</strong> ${escapeHtml(input.user.name || "-")} (${escapeHtml(input.user.email)})</p>
       <p><strong>Phone:</strong> ${escapeHtml(input.user.number || "-")}</p>
       <p><strong>Ship To:</strong> ${[
@@ -165,7 +166,7 @@ function htmlOrderSummary(input: OrderEmailInput, title: string) {
 function textOrderSummary(input: OrderEmailInput, title: string) {
   return `${title}
 
-Order ID: ${input.orderId}
+Order ID: ${input.orderNumber}
 Customer: ${input.user.name || "-"} (${input.user.email})
 Phone: ${input.user.number || "-"}
 Ship To: ${[
@@ -226,7 +227,7 @@ export async function sendOrderConfirmationEmail(input: OrderEmailInput, recipie
   if (recipient === "customer") {
     await sendOrderEmail({
       to: input.user.email,
-      subject: `Haus of Privae order confirmed - ${input.orderId}`,
+      subject: `Haus of Privae order confirmed - ${input.orderNumber}`,
       ...renderCustomerOrderConfirmation(input),
     });
     return;
@@ -235,7 +236,7 @@ export async function sendOrderConfirmationEmail(input: OrderEmailInput, recipie
   const title = "New paid order received";
   await sendOrderEmail({
     to: ADMIN_EMAIL,
-    subject: `New paid order - ${input.orderId}`,
+    subject: `New paid order - ${input.orderNumber}`,
     text: textOrderSummary(input, title),
     html: htmlOrderSummary(input, title),
   });
@@ -396,7 +397,7 @@ export async function sendOrderStatusEmail(input: CustomerOrderStatus & { email:
     throw new Error("SES credentials are missing. Order status email must be retried.");
   }
   const label = statusLabel(input.status);
-  const subject = `Your Haus of Privae order is ${label.toLowerCase()} - ${input.orderId}`;
+  const subject = `Your Haus of Privae order is ${label.toLowerCase()} - ${input.orderNumber}`;
   const { html, text } = renderCustomerOrderStatus(input);
   try {
     await sesClient({ maxRetries: 2, httpOptions: { connectTimeout: 5000, timeout: 10000 } }).sendEmail({

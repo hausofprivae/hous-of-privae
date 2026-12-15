@@ -158,7 +158,7 @@ const adminId = "00000000-0000-4000-8000-000000000002";
 const context = () => ({ params: Promise.resolve({ id: internalOrderId }) });
 async function adminDetail() { return (await (await getDetails(post({}), context())).json()).order; }
 async function updateStatus(status: string, expectedUpdatedAt: string) {
-  return patchStatus(post({ status, expectedUpdatedAt }), context());
+  return patchStatus(post({ status, expectedUpdatedAt, ...(["dispatched", "shipped"].includes(status) ? { shipment: { courierName: "Test courier", trackingNumber: "TEST-1234", expectedDeliveryDate: "2099-12-31" } } : {}) }), context());
 }
 
 test("admin details and status APIs reject guests and non-admin accounts", async () => {

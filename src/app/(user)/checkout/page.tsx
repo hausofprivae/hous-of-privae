@@ -48,6 +48,7 @@ import { cn } from "@/lib/utils";
 type CheckoutPayment = {
   orderId: string;
   internalOrderId: string;
+  orderNumber: string;
   amount: number;
   currency: string;
   loyaltyPointsRedeemed: number;
@@ -55,6 +56,7 @@ type CheckoutPayment = {
 };
 type PendingCheckout = {
   id: string;
+  orderNumber: string;
   points: number;
   amount: number | null;
   subtotalAmount: number;
@@ -95,6 +97,7 @@ const Page = () => {
   const [showSuccess, setShowSuccess] = useState(false);
   const [paymentConfirmed, setPaymentConfirmed] = useState(false);
   const [orderId, setOrderId] = useState("");
+  const [orderNumber, setOrderNumber] = useState("");
   const [loyaltyPointsEarned, setLoyaltyPointsEarned] = useState(0);
   const [loyaltyPending, setLoyaltyPending] = useState(false);
   const [circle, setCircle] = useState<Circle | null>(null);
@@ -277,6 +280,7 @@ const Page = () => {
       setPointsInput("0");
       if (rzpOrderData.confirmed) {
         setOrderId(rzpOrderData.internalOrderId);
+        setOrderNumber(rzpOrderData.orderNumber);
         setPaymentConfirmed(true);
         setShowSuccess(true);
         setPointsUsed(rzpOrderData.loyaltyPointsRedeemed || 0);
@@ -331,6 +335,7 @@ const Page = () => {
       }) => {
         try {
           setOrderId(rzpOrderData.internalOrderId);
+          setOrderNumber(rzpOrderData.orderNumber);
           setPaymentConfirmed(false);
           setShowSuccess(true);
           // Only the webhook confirms an order. Poll its saved result briefly;
@@ -407,7 +412,7 @@ const Page = () => {
       const response = await fetch("/api/razorpay/resume-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderId: pendingCheckout.id }),
+        body: JSON.stringify({ orderId: pendingCheckout.orderNumber }),
       });
       const result = await response.json();
       if (!response.ok)
@@ -684,7 +689,7 @@ const Page = () => {
                       {pendingCheckout.giftCardAmountPaise
                         ? `₹${formatINR(pendingCheckout.giftCardAmountPaise / 100)} in gift card credit${pendingCheckout.points ? ` and ${formatINR(pendingCheckout.points)} points` : ""}`
                         : `${formatINR(pendingCheckout.points)} points`}{" "}
-                      reserved for your pending order. Amount due: ₹
+                      reserved for order {pendingCheckout.orderNumber}. Amount due: ₹
                       {formatINR((pendingCheckout.amount ?? 0) / 100)}.
                     </p>
                     <Button
@@ -909,13 +914,13 @@ const Page = () => {
             </DialogDescription>
           </DialogHeader>
 
-          {orderId && (
+          {orderNumber && (
             <div className="my-6 bg-neutral-50 border border-neutral-100 py-3 px-4 w-full flex justify-between items-center text-xs">
               <span className="text-neutral-400 uppercase tracking-[0.15em] text-[10px]">
                 Order Reference
               </span>
               <span className="font-mono font-medium text-neutral-800 select-all">
-                {orderId}
+                {orderNumber}
               </span>
             </div>
           )}
@@ -963,7 +968,7 @@ const Page = () => {
             <Button
               onClick={() => {
                 setShowSuccess(false);
-                router.push("/track");
+                router.push(`/track?orderid=${encodeURIComponent(orderNumber)}`);
               }}
               className="w-full rounded-none h-12 tracking-[0.18em] uppercase text-xs"
             >

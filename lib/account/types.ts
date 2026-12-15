@@ -34,6 +34,7 @@ export type Dossier = {
 };
 export type AccountOrder = {
   id: string;
+  orderNumber: string;
   status: string;
   paymentStatus: string;
   totalAmountPaid: number | null;

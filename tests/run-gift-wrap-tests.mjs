@@ -14,7 +14,7 @@ try {
     platform: "node", format: "cjs", packages: "external",
     banner: { js: `const testStorage = new Map(); globalThis.localStorage = { getItem: key => testStorage.get(key) ?? null, setItem: (key, value) => testStorage.set(key, value), removeItem: key => testStorage.delete(key) };` },
     alias: {
-      ...Object.fromEntries(["@/lib/db", "@/lib/razorpay", "@/lib/auth/store-session", "@/lib/loyaltyBalance"].map(key => [key, fixture])),
+      ...Object.fromEntries(["@/lib/db", "@/lib/razorpay", "@/lib/auth/store-session", "@/lib/loyaltyBalance", "@/lib/orders/number"].map(key => [key, fixture])),
       "aws-sdk": path.resolve("tests/fixtures/gift-wrap-email.ts"),
     },
   });

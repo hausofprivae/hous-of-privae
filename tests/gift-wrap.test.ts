@@ -72,7 +72,7 @@ test("confirmation emails include gift instructions and safely escape the handwr
   process.env.NEXT_S3_SECRET_KEY = "test-only";
   try {
     await sendOrderConfirmationEmail({
-      orderId: "test-order", user: { email: "customer@example.com" }, address: {}, items: [],
+      orderId: "test-order", orderNumber: "HOP-2026-00001", user: { email: "customer@example.com" }, address: {}, items: [],
       subtotalAmount: 2000, deliveryCharge: 0, discountAmount: 0, totalAmountPaid: 2500,
       giftWrap: true, giftWrapCharge: 500, giftWrapNote: '<script>alert("gift")</script>\nWith love',
     }, "admin");

@@ -7,17 +7,25 @@ import {
   jsonb,
   index,
   check,
+  date,
 } from "drizzle-orm/pg-core";
 import { user } from "./userSchema";
 import { product, productVarient } from "./productSchema";
 import { relations, sql } from "drizzle-orm";
 import type { OrderEmailInput } from "../lib/email/ses";
+import type { ShipmentDetails } from "../lib/orders/shipment";
+
+export const orderNumberCounter = pgTable("order_number_counter", {
+  year: integer("year").primaryKey(),
+  lastNumber: integer("last_number").notNull(),
+}, table => [check("order_number_counter_positive", sql`${table.lastNumber} > 0`)]);
 
 // ----------------------
 // Orders Table
 // ----------------------
 export const order = pgTable("order", {
   id: uuid("id").primaryKey().defaultRandom(),
+  orderNumber: varchar("order_number", { length: 32 }).notNull().unique(),
   userId: uuid("user_id")
     .notNull()
     .references(() => user.id),
@@ -44,10 +52,14 @@ export const order = pgTable("order", {
   checkoutSnapshot: jsonb("checkout_snapshot").$type<OrderEmailInput>(),
   confirmationEmailSentAt: timestamp("confirmation_email_sent_at"),
   adminEmailSentAt: timestamp("admin_email_sent_at"),
+  courierName: varchar("courier_name", { length: 120 }),
+  trackingNumber: varchar("tracking_number", { length: 100 }),
+  expectedDeliveryDate: date("expected_delivery_date"),
 
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 }, table => [
+  check("order_number_format", sql`${table.orderNumber} ~ '^HOP-[0-9]{4}-[0-9]{5,}$'`),
   index("order_user_loyalty_status_idx").on(table.userId, table.loyaltyPointsStatus),
   check("order_loyalty_points_valid", sql`${table.loyaltyPointsRedeemed} >= 0 and ${table.loyaltyPointsRedeemed} % 10 = 0`),
   check("order_loyalty_status_valid", sql`
@@ -82,6 +94,7 @@ export const orderStatusEvent = pgTable("order_status_event", {
   toStatus: varchar("to_status").notNull(),
   recipientEmail: varchar("recipient_email").notNull(),
   recipientName: varchar("recipient_name"),
+  shipment: jsonb("shipment").$type<ShipmentDetails>(),
   emailSentAt: timestamp("email_sent_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 }, table => [index("order_status_event_order_idx").on(table.orderId)]);

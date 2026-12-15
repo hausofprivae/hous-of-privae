@@ -1,5 +1,5 @@
+import { orderReferenceSchema } from "@/lib/orders/reference";
 import { NextResponse } from "next/server";
-import { z } from "zod";
 import { getOrderAdmin } from "@/lib/auth/admin";
 import { getAdminOrderDetail } from "@/lib/orders/admin";
 
@@ -14,7 +14,7 @@ export async function GET(
         { status: 403 },
       );
     const { id } = await context.params;
-    if (!z.string().uuid().safeParse(id).success)
+    if (!orderReferenceSchema.safeParse(id).success)
       return NextResponse.json(
         { message: "Invalid order ID." },
         { status: 400 },

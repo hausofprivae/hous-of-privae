@@ -26,6 +26,7 @@ import { circleMaximumPoints, circleRewardPoints } from "@/lib/account/rules";
 import { settleOrderReferral } from "@/lib/account/referrals";
 
 import { ATELIER_NOTE_LIMIT } from "@/lib/orders/atelierNote";
+import { allocateOrderNumber } from "@/lib/orders/number";
 
 const requiredText = z.string().trim().min(1).max(300);
 export const checkoutSchema = z.object({
@@ -125,6 +126,7 @@ export async function createCheckout(input: z.infer<typeof checkoutSchema>) {
     throw new CheckoutError("Sign in to use your loyalty points.", 401);
   const id = input.giftCardCode ? input.requestId! : randomUUID();
   const checkoutFingerprint = input.giftCardCode ? createHash("sha256").update(JSON.stringify({ ...input, atelierNote: input.atelierNote || undefined })).digest("hex") : undefined;
+  const orderNumber = await allocateOrderNumber();
   // Lock the user's balance until the reservation and gateway order are saved.
   // A gateway failure rolls back the reservation without taking any points.
   const result = await db.transaction(async (tx) => {
@@ -145,7 +147,7 @@ export async function createCheckout(input: z.infer<typeof checkoutSchema>) {
         if (existing.userId !== user.id || existing.checkoutSnapshot?.checkoutFingerprint !== checkoutFingerprint)
           throw new CheckoutError("This checkout request is already in use. Refresh checkout to start again.", 409);
         return {
-          success: true, orderId: existing.razorpayOrderId, internalOrderId: existing.id,
+          success: true, orderId: existing.razorpayOrderId, internalOrderId: existing.id, orderNumber: existing.orderNumber,
           amount: existing.expectedAmountPaise ?? 0, currency: existing.currency,
           confirmed: existing.paymentStatus === "paid", loyaltyPointsRedeemed: existing.loyaltyPointsRedeemed,
           totalAmountPaid: existing.totalAmountPaid ?? 0,
@@ -170,7 +172,7 @@ export async function createCheckout(input: z.infer<typeof checkoutSchema>) {
     if (!Number.isSafeInteger(amount) || amount < 100 || amount > 2147483647)
       throw new CheckoutError("Order total is outside the supported range.");
     const snapshot: OrderEmailInput = {
-      orderId: id,
+      orderId: id, orderNumber,
       user: { name: input.name, email: input.email, number: input.number },
       address: {
         addressLine1: input.addressLine1, addressLine2: input.addressLine2,
@@ -187,7 +189,7 @@ export async function createCheckout(input: z.infer<typeof checkoutSchema>) {
       snapshot.circle = { programVersion: 1, tierKey: circle.current.key, multiplier: circle.current.multiplier, eligibleAmount, netEligibleAmount: Math.max(0, eligibleAmount - discountAmount), normalPoints: circleRewardPoints(Math.max(0, eligibleAmount - discountAmount), circle.current.key) };
     }
     await tx.insert(orderTable).values({
-      id, userId: user.id, ...snapshot.address, subtotalAmount, deliveryCharge,
+      id, orderNumber, userId: user.id, ...snapshot.address, subtotalAmount, deliveryCharge,
       discountAmount, loyaltyPointsRedeemed: points,
       loyaltyPointsStatus: points > 0 ? "reserved" : "none",
       totalAmountPaid: 0, status: "pending_payment", paymentStatus: "pending",
@@ -218,17 +220,17 @@ export async function createCheckout(input: z.infer<typeof checkoutSchema>) {
           status: "confirmed", paymentStatus: "paid", totalAmountPaid: total,
           loyaltyPointsStatus: points > 0 ? "spent" : "none", updatedAt: new Date(),
         }).where(eq(orderTable.id, id));
-        return { success: true, orderId: null, internalOrderId: id, amount: 0, currency: "INR", confirmed: true, loyaltyPointsRedeemed: points, totalAmountPaid: total, giftCardAmount, circle: snapshot.circle };
+        return { success: true, orderId: null, internalOrderId: id, orderNumber, amount: 0, currency: "INR", confirmed: true, loyaltyPointsRedeemed: points, totalAmountPaid: total, giftCardAmount, circle: snapshot.circle };
       }
     }
     const cashAmount = amount - giftCardAmount * 100;
     const gatewayOrder = await razorpay.orders.create({
-      amount: cashAmount, currency: "INR", receipt: id, notes: { internal_order_id: id },
+      amount: cashAmount, currency: "INR", receipt: orderNumber, notes: { internal_order_id: id, order_number: orderNumber },
     });
     await tx.update(orderTable).set({ razorpayOrderId: gatewayOrder.id, checkoutSnapshot: snapshot, updatedAt: new Date() })
       .where(eq(orderTable.id, id));
     return {
-      success: true, orderId: gatewayOrder.id, internalOrderId: id, amount: cashAmount, currency: "INR",
+      success: true, orderId: gatewayOrder.id, internalOrderId: id, orderNumber, amount: cashAmount, currency: "INR",
       loyaltyPointsRedeemed: points, discountAmount, subtotalAmount, deliveryCharge,
       giftWrap: input.giftWrap, giftWrapCharge, giftWrapNote,
       giftCardAmount, confirmed: false, totalAmountPaid: total,

@@ -911,7 +911,7 @@ test("an earlier programme checkout settles without desynchronizing adopted poin
   const orderId = randomUUID();
   await sql`insert into users(id,name,email,loyalty_points) values(${userId},'Legacy member','pending-legacy@example.com',2000)`;
   const snapshot = {
-    orderId,
+    orderId, orderNumber: "HOP-2026-90001",
     user: { email: "pending-legacy@example.com" },
     address: {},
     items: [],
@@ -921,7 +921,7 @@ test("an earlier programme checkout settles without desynchronizing adopted poin
     totalAmountPaid: 1000,
     loyaltyPointsRedeemed: 1000,
   };
-  await sql`insert into "order"(id,user_id,status,payment_status,subtotal_amount,discount_amount,loyalty_points_redeemed,loyalty_points_status,expected_amount_paise,razorpay_order_id,checkout_snapshot) values(${orderId},${userId},'pending_payment','pending',1100,100,1000,'reserved',100000,'order_pending_legacy',${JSON.stringify(snapshot)}::jsonb)`;
+  await sql`insert into "order"(id,order_number,user_id,status,payment_status,subtotal_amount,discount_amount,loyalty_points_redeemed,loyalty_points_status,expected_amount_paise,razorpay_order_id,checkout_snapshot) values(${orderId},'HOP-2026-90001',${userId},'pending_payment','pending',1100,100,1000,'reserved',100000,'order_pending_legacy',${JSON.stringify(snapshot)}::jsonb)`;
   assert.equal((await getCircleSummary(userId)).availablePoints, 1000);
   const body = JSON.stringify({
     event: "payment.captured",

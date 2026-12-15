@@ -12,6 +12,9 @@ import {
 import { eq, desc } from "drizzle-orm";
 import { statusLabel, statusMessages, type EditableOrderStatus } from "@/lib/orders/status";
 import { z } from "zod";
+import { orderReferenceSchema } from "@/lib/orders/reference";
+import { orderReferenceWhere } from "@/lib/orders/lookup";
+import { orderShipment, type ShipmentDetails } from "@/lib/orders/shipment";
 
 export type TrackedOrderItem = {
   id: string;
@@ -33,6 +36,8 @@ export type TrackedOrderHistoryItem = {
 
 export type TrackedOrder = {
   id: string;
+  orderNumber: string;
+  shipment: ShipmentDetails | null;
   status: string;
   statusLabel: string;
   statusMessage: string;
@@ -53,11 +58,10 @@ export type TrackOrderResponse =
   | { success: true; order: TrackedOrder }
   | { success: false; error: string };
 
-const uuidSchema = z.string().trim().uuid();
 const emailSchema = z.string().trim().email().max(254);
 
 export async function getTrackOrderDetails(orderId: string, email: string): Promise<TrackOrderResponse> {
-  const id = uuidSchema.safeParse(orderId);
+  const id = orderReferenceSchema.safeParse(orderId);
   if (!id.success) {
     return {
       success: false,
@@ -70,13 +74,12 @@ export async function getTrackOrderDetails(orderId: string, email: string): Prom
     return { success: false, error: "Please enter a valid order email address." };
   }
 
-  const trimmedId = id.data;
   try {
     const [match] = await db
       .select({ order: orderTable, accountEmail: userTable.email })
       .from(orderTable)
       .innerJoin(userTable, eq(orderTable.userId, userTable.id))
-      .where(eq(orderTable.id, trimmedId));
+      .where(orderReferenceWhere(id.data));
 
     const orderEmail = match?.order.checkoutSnapshot?.user?.email?.trim() || match?.accountEmail?.trim();
     if (!match || orderEmail?.toLowerCase() !== contact.data.toLowerCase()) {
@@ -86,6 +89,7 @@ export async function getTrackOrderDetails(orderId: string, email: string): Prom
       };
     }
     const orderRow = match.order;
+    const trimmedId = orderRow.id;
 
     const [itemsRows, eventsRows] = await Promise.all([
       db
@@ -171,6 +175,8 @@ export async function getTrackOrderDetails(orderId: string, email: string): Prom
       success: true,
       order: {
         id: orderRow.id,
+        orderNumber: orderRow.orderNumber,
+        shipment: orderShipment(orderRow),
         status: orderRow.status,
         statusLabel: statusLabel(orderRow.status),
         statusMessage: defaultStatusMessage,

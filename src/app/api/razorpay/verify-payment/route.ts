@@ -19,7 +19,7 @@ export async function POST(request: Request) {
   }
   try {
     const [order] = await db.select({
-      id: orderTable.id, paymentStatus: orderTable.paymentStatus,
+      id: orderTable.id, orderNumber: orderTable.orderNumber, paymentStatus: orderTable.paymentStatus,
       status: orderTable.status, totalAmountPaid: orderTable.totalAmountPaid,
       razorpayPaymentId: orderTable.razorpayPaymentId,
       loyaltyPointsRedeemed: orderTable.loyaltyPointsRedeemed,
@@ -30,7 +30,7 @@ export async function POST(request: Request) {
     // This endpoint only reads status; the webhook is the sole confirmation path.
     const confirmed = order.paymentStatus === "paid" && order.razorpayPaymentId === razorpay_payment_id;
     return NextResponse.json({
-      success: true, verified: true, confirmed, orderId: order.id,
+      success: true, verified: true, confirmed, orderId: order.id, orderNumber: order.orderNumber,
       paymentStatus: order.paymentStatus, orderStatus: order.status,
       loyaltyPointsEarned: confirmed ? (order.checkoutSnapshot?.circle?.normalPoints ?? calculateOrderRewardPoints(order.totalAmountPaid ?? 0)) : 0,
       loyaltyPointsPending: Boolean(order.checkoutSnapshot?.circle),

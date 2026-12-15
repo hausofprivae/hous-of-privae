@@ -31,7 +31,7 @@ export async function settleOrderLoyalty(
     balance -= redeemed;
     await tx.insert(loyaltyTransactionsTable).values({
       userId: user.id, type: "redemption", points: -redeemed, balanceAfter: balance,
-      orderId: order.id, description: `Used points for order ${order.id}`,
+      orderId: order.id, description: `Used points for order ${order.orderNumber}`,
       referenceKey: `order:${order.id}:redemption`,
     });
   }
@@ -39,7 +39,7 @@ export async function settleOrderLoyalty(
     balance += earned;
     await tx.insert(loyaltyTransactionsTable).values({
       userId: user.id, type: "order_reward", points: earned, balanceAfter: balance,
-      orderId: order.id, description: `Earned points from order ${order.id}`,
+      orderId: order.id, description: `Earned points from order ${order.orderNumber}`,
       referenceKey: `order:${order.id}:reward`,
     });
   }

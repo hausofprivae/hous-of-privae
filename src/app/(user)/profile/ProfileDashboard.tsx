@@ -327,7 +327,7 @@ export default function ProfileDashboard({
                   </h2>
                   {orders[0] ? (
                     <div>
-                      <p className="text-sm">#{orders[0].id}</p>
+                      <p className="text-sm">{orders[0].orderNumber}</p>
                       <p className="text-xs text-muted-foreground mt-1 capitalize">
                         {orders[0].status.replaceAll("_", " ")}
                       </p>
@@ -338,7 +338,7 @@ export default function ProfileDashboard({
                         {accountDate(orders[0].createdAt)}
                       </p>
                       <Link
-                        href={`/track?orderid=${orders[0].id}`}
+                        href={`/track?orderid=${orders[0].orderNumber}`}
                         className="inline-block text-xs text-primary underline mt-4"
                       >
                         Track your order →
@@ -368,7 +368,7 @@ export default function ProfileDashboard({
                     <div className="flex items-start justify-between gap-4 flex-wrap">
                       <div>
                         <p className="text-xs text-muted-foreground">
-                          Order #{order.id}
+                          Order {order.orderNumber}
                         </p>
                         <p className="text-[11px] text-muted-foreground mt-1">
                           {accountDate(order.createdAt)}
@@ -411,7 +411,7 @@ export default function ProfileDashboard({
                       </div>
                     )}
                     <Link
-                      href={`/track?orderid=${order.id}`}
+                      href={`/track?orderid=${order.orderNumber}`}
                       className="inline-block text-[11px] text-primary underline mt-4"
                     >
                       Track your order →

@@ -120,6 +120,13 @@
       "when": 1796478230070,
       "tag": "0018_product_deletion",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797314817331,
+      "tag": "0019_lazy_gorilla_man",
+      "breakpoints": true
     }
   ]
 }

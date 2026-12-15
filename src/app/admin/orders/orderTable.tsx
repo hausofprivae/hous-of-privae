@@ -47,21 +47,21 @@ export default function OrdersTable({
             <TableRow key={order.id}>
               <TableCell className="sticky left-0 z-10 bg-background min-w-52">
                 <Link
-                  href={`/admin/orders/${order.id}`}
+                  href={`/admin/orders/${order.orderNumber}`}
                   className="font-mono text-xs text-primary underline underline-offset-4"
-                  title={order.id}
+                  title={order.orderNumber}
                 >
-                  #{order.id.slice(0, 8).toUpperCase()}
+                  {order.orderNumber}
                 </Link>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <Button size="sm" variant="outline" asChild>
-                    <Link href={`/admin/orders/${order.id}`}>
+                    <Link href={`/admin/orders/${order.orderNumber}`}>
                       <Eye size={14} />
                       View details
-                      <span className="sr-only"> for order {order.id}</span>
+                      <span className="sr-only"> for order {order.orderNumber}</span>
                     </Link>
                   </Button>
-                  {/* <Button size="sm" variant="outline" asChild><Link href={`/admin/orders/${order.id}#order-status`}><PackageCheck size={14} />Update status<span className="sr-only"> for order {order.id}</span></Link></Button> */}
+                  {/* <Button size="sm" variant="outline" asChild><Link href={`/admin/orders/${order.orderNumber}#order-status`}><PackageCheck size={14} />Update status<span className="sr-only"> for order {order.orderNumber}</span></Link></Button> */}
                 </div>
               </TableCell>
               <TableCell>

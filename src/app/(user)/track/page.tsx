@@ -95,6 +95,8 @@ function TrackOrderContent() {
         const response = await getTrackOrderDetails(orderId, email);
         if (response.success) {
           setTrackedOrder(response.order);
+          setOrderIdInput(response.order.orderNumber);
+          router.replace(`/track?orderid=${encodeURIComponent(response.order.orderNumber)}`);
         } else {
           setErrorMessage(response.error);
         }
@@ -106,7 +108,7 @@ function TrackOrderContent() {
 
   const copyOrderId = () => {
     if (!trackedOrder) return;
-    navigator.clipboard.writeText(trackedOrder.id);
+    navigator.clipboard.writeText(trackedOrder.orderNumber);
     setHasCopied(true);
     setTimeout(() => setHasCopied(false), 2000);
   };
@@ -223,7 +225,7 @@ function TrackOrderContent() {
                 </span>
                 <div className="flex items-center gap-2 mt-1">
                   <h2 className="font-heading text-xl md:text-2xl">
-                    #{trackedOrder.id.slice(0, 8)}...{trackedOrder.id.slice(-6)}
+                    {trackedOrder.orderNumber}
                   </h2>
                   <button
                     type="button"
@@ -271,6 +273,14 @@ function TrackOrderContent() {
                 )}
               </div>
             </div>
+
+            {trackedOrder.shipment && (
+              <dl className="grid gap-4 py-6 sm:grid-cols-3 text-sm">
+                <div><dt className="text-xs uppercase tracking-widest text-muted-foreground mb-2">Courier</dt><dd>{trackedOrder.shipment.courierName}</dd></div>
+                <div><dt className="text-xs uppercase tracking-widest text-muted-foreground mb-2">Tracking number</dt><dd className="break-all">{trackedOrder.shipment.trackingNumber}</dd></div>
+                <div><dt className="text-xs uppercase tracking-widest text-muted-foreground mb-2">Expected delivery</dt><dd>{new Date(`${trackedOrder.shipment.expectedDeliveryDate}T00:00:00+05:30`).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "long" })}</dd></div>
+              </dl>
+            )}
 
             {/* Special Status Alert (Cancelled / Returned) */}
             {isSpecialStatus ? (

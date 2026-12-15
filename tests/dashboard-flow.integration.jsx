@@ -699,6 +699,7 @@ test("orders are loaded from the database for their owner and survive a dashboar
     otherId = "00000000-0000-4000-8000-000000000502";
   const snapshot = {
     orderId: ownId,
+    orderNumber: "HOP-2026-90001",
     user: { name: user.name, email: user.email },
     address: {},
     items: [
@@ -715,12 +716,12 @@ test("orders are loaded from the database for their owner and survive a dashboar
     discountAmount: 0,
     totalAmountPaid: 1000,
   };
-  await sql`insert into "order"(id,user_id,status,payment_status,total_amount_paid,checkout_snapshot) values(${ownId},${USER},'confirmed','paid',1000,${JSON.stringify(snapshot)}::jsonb),(${otherId},${ADMIN},'confirmed','paid',1000,${JSON.stringify({ ...snapshot, orderId: otherId, items: [{ ...snapshot.items[0], name: "Private other order" }] })}::jsonb)`;
+  await sql`insert into "order"(id,order_number,user_id,status,payment_status,total_amount_paid,checkout_snapshot) values(${ownId},'HOP-2026-90001',${USER},'confirmed','paid',1000,${JSON.stringify(snapshot)}::jsonb),(${otherId},'HOP-2026-90002',${ADMIN},'confirmed','paid',1000,${JSON.stringify({ ...snapshot, orderId: otherId, orderNumber: "HOP-2026-90002", items: [{ ...snapshot.items[0], name: "Private other order" }] })}::jsonb)`;
   await dashboard();
   await tab("Orders");
   assert.ok(document.body.textContent.includes("Owned silk order"));
   assert.ok(!document.body.textContent.includes("Private other order"));
-  assert.ok(document.querySelector(`a[href="/track?orderid=${ownId}"]`));
+  assert.ok(document.querySelector(`a[href="/track?orderid=HOP-2026-90001"]`));
   await dashboard();
   await tab("Orders");
   assert.ok(document.body.textContent.includes("Owned silk order"));

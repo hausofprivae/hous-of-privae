@@ -56,6 +56,7 @@ export default async function ProfilePage() {
         .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
         .map((order) => ({
           id: order.id,
+          orderNumber: order.orderNumber,
           status: order.status,
           paymentStatus: order.paymentStatus,
           totalAmountPaid: order.totalAmountPaid,

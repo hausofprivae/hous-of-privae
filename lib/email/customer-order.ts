@@ -6,16 +6,19 @@ import {
 import { convertS3ToImageKit } from "@/src/hepler/convertS3toImagekit";
 import { escapeHtml } from "./html";
 import type { OrderEmailInput } from "./ses";
+import type { ShipmentDetails } from "@/lib/orders/shipment";
 
 type OrderItem = OrderEmailInput["items"][number];
 type SummaryRow = [label: string, value: string];
 
 export type CustomerOrderStatus = {
   orderId: string;
+  orderNumber: string;
   name: string | null;
   status: EditableOrderStatus;
   items?: OrderItem[];
   destination?: string;
+  shipment?: ShipmentDetails;
 };
 
 const brand = "Haus of Privaé";
@@ -87,7 +90,7 @@ function itemDetails(item: OrderItem) {
   const variant = item.variant || "stitched";
   return [
     variant[0].toUpperCase() + variant.slice(1),
-    item.size && `Size ${item.size}`,
+    item.size && `Size ${item.size.toUpperCase()}`,
     item.color,
     `Qty ${item.quantity}`,
   ]
@@ -117,7 +120,7 @@ function itemRow(item: OrderItem) {
 }
 
 function renderCustomerOrder(input: {
-  orderId: string;
+  orderNumber: string;
   title: string;
   message: string;
   status?: string;
@@ -125,13 +128,13 @@ function renderCustomerOrder(input: {
   rows: SummaryRow[];
   action: string;
 }) {
-  const { orderId, title, message, status, items = [], rows, action } = input;
+  const { orderNumber, title, message, status, items = [], rows, action } = input;
   const siteUrl = (
     process.env.NEXT_PUBLIC_BASE_URL || "https://www.hausofprivae.com"
   ).replace(/\/+$/, "");
-  const orderUrl = `${siteUrl}/track/?orderid=${encodeURIComponent(orderId)}`;
-  const reference = `Order ${orderId}${status ? ` · ${status}` : ""}`;
-  const intro = "Use the email address from your order to view its details.";
+  const orderUrl = `${siteUrl}/track/?orderid=${encodeURIComponent(orderNumber)}`;
+  const reference = `Order ${orderNumber}${status ? ` · ${status}` : ""}`;
+  const intro = "Payment and order details are available on your order page.";
   const ornament = `<span aria-hidden="true" style="font-size:14px;letter-spacing:8px;color:${gold};">&#10022; &#9670; &#10022;</span>`;
   const linkStyle = `color:${maroon};text-decoration:underline;`;
   const summary = rows
@@ -165,7 +168,7 @@ function renderCustomerOrder(input: {
   <div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;mso-hide:all;">${escapeHtml(title)}. ${escapeHtml(reference)}.</div>
   <table ${table} width="100%" bgcolor="${beige}"><tr><td align="center" style="padding:32px 12px;">
     <!--[if mso]><table ${table} width="600" align="center"><tr><td><![endif]-->
-    <table ${table} width="100%" bgcolor="${ivory}" style="width:100%;max-width:600px;border:3px double ${gold};">
+    <table ${table} width="100%" bgcolor="${ivory}" style="width:100%;max-width:600px;border:1px solid ${gold};">
       <tr><td style="padding:10px;">
         <table ${table} width="100%" style="border:1px solid #D5C2A6;">
           <tr><td align="center" style="padding:30px 0 0;">${ornament}</td></tr>
@@ -186,7 +189,7 @@ function renderCustomerOrder(input: {
           </td></tr>
           <tr><td align="center" class="inset" style="padding:36px 48px;">
             <table ${table} align="center"><tr><td align="center" bgcolor="${maroon}">
-              <a href="${escapeHtml(orderUrl)}" style="display:inline-block;border:1px solid ${gold};padding:14px 20px;${sans};font-size:11px;letter-spacing:2px;text-transform:uppercase;color:${ivory};text-decoration:none;">${escapeHtml(action)}</a>
+              <a href="${escapeHtml(orderUrl)}" style="display:inline-block;border:1px solid ${maroon};padding:16px 32px;${sans};font-size:10px;letter-spacing:3px;text-transform:uppercase;color:${ivory};text-decoration:none;">${escapeHtml(action)}</a>
             </td></tr></table>
             <p style="margin:14px 0 0;${bodyStyle};font-size:11px;">${intro}</p>
           </td></tr>
@@ -234,7 +237,7 @@ function renderCustomerOrder(input: {
 }
 
 export function renderCustomerOrderConfirmation(input: OrderEmailInput) {
-  const { orderId, user, address, items } = input;
+  const { orderNumber, user, address, items } = input;
   const name = user.name?.trim().split(/\s+/)[0];
   const destination = [
     user.name,
@@ -247,6 +250,8 @@ export function renderCustomerOrderConfirmation(input: OrderEmailInput) {
     .filter(Boolean)
     .join(", ");
   const rows: SummaryRow[] = [];
+  if (input.deliveryCharge || input.discountAmount || input.giftWrap)
+    rows.push(["Subtotal", currency.format(input.subtotalAmount)]);
   if (input.deliveryCharge)
     rows.push(["Delivery", currency.format(input.deliveryCharge)]);
   if (input.giftWrap)
@@ -255,15 +260,18 @@ export function renderCustomerOrderConfirmation(input: OrderEmailInput) {
     rows.push(["Discount", currency.format(input.discountAmount)]);
   if (input.giftCardAmount)
     rows.push(["Gift card applied", currency.format(input.giftCardAmount)]);
+  if (input.giftCardAmount && input.cashAmount)
+    rows.push(["Paid via Razorpay", currency.format(input.cashAmount)]);
   rows.push(["Total paid", currency.format(input.totalAmountPaid)]);
+  rows.push(["Estimated dispatch", "10–12 business days"]);
   if (destination) rows.push(["Delivering to", destination]);
   if (input.giftWrap && input.giftWrapNote)
     rows.push(["Handwritten gift note", input.giftWrapNote]);
 
   return renderCustomerOrder({
-    orderId,
+    orderNumber,
     title: "Your order is confirmed",
-    message: `${name ? `Thank you, ${name}.` : "Thank you for your order."} Our Jaipur atelier will begin preparing your pieces. We’ll write again once your order is dispatched.`,
+    message: `${name ? `Thank you, ${name}.` : "Thank you for your order."} Our Jaipur atelier has received your order and will begin preparing it. We will write again once it is dispatched.`,
     items,
     rows,
     action: "View your order",
@@ -275,14 +283,24 @@ export function renderCustomerOrderStatus(input: CustomerOrderStatus) {
   const inTransit = ["dispatched", "shipped", "out_for_delivery"].includes(
     input.status,
   );
-  const rows: SummaryRow[] = [["Current status", status]];
+  const rows: SummaryRow[] = [];
+  if (inTransit && input.shipment) {
+    rows.push(
+      ["Courier", input.shipment.courierName],
+      ["Tracking number", input.shipment.trackingNumber],
+      ["Expected delivery", new Date(`${input.shipment.expectedDeliveryDate}T00:00:00+05:30`).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "long", year: "numeric" })],
+    );
+  }
+  if (!inTransit) rows.push(["Current status", status]);
   if (inTransit && input.destination)
     rows.push(["Delivering to", input.destination]);
 
   return renderCustomerOrder({
-    orderId: input.orderId,
+    orderNumber: input.orderNumber,
     title: statusHeadlines[input.status],
-    message: `Hello ${input.name?.trim().split(/\s+/)[0] || "there"}. ${statusMessages[input.status]}`,
+    message: ["dispatched", "shipped"].includes(input.status)
+      ? "Your pieces have left our Jaipur atelier and are with our courier partner."
+      : `Hello ${input.name?.trim().split(/\s+/)[0] || "there"}. ${statusMessages[input.status]}`,
     status,
     items: inTransit ? input.items : undefined,
     rows,

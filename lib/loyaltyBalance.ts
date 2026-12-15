@@ -9,6 +9,7 @@ type LoyaltyDatabase = typeof db | LoyaltyDatabaseTransaction;
 export async function getLoyaltyAvailability(userId: string, balance: number, database: LoyaltyDatabase = db) {
   const reservations = await database.select({
     id: orderTable.id,
+    orderNumber: orderTable.orderNumber,
     points: orderTable.loyaltyPointsRedeemed,
     subtotalAmount: orderTable.subtotalAmount,
     amount: orderTable.expectedAmountPaise,

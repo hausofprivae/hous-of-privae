@@ -1,3 +1,4 @@
+import { orderReferenceSchema } from "@/lib/orders/reference";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getOrderAdmin } from "@/lib/auth/admin";
@@ -7,7 +8,7 @@ export async function POST(_request: Request, context: { params: Promise<{ id: s
   try {
     if (!await getOrderAdmin()) return NextResponse.json({ message: "Admin sign-in is required." }, { status: 403 });
     const { id, eventId } = await context.params;
-    if (![id, eventId].every(value => z.string().uuid().safeParse(value).success)) return NextResponse.json({ message: "Invalid notification." }, { status: 400 });
+    if (!orderReferenceSchema.safeParse(id).success || !z.string().uuid().safeParse(eventId).success) return NextResponse.json({ message: "Invalid notification." }, { status: 400 });
     await deliverOrderStatusEmail(id, eventId);
     return NextResponse.json({ message: "Customer email sent." });
   } catch (error) {

@@ -5,6 +5,7 @@ import { contact, subscription } from "./contactSchema";
 import { blog, blogForm } from "./blogSchema";
 import { siteSettings } from "./siteSettingsSchema";
 import { loyaltyTransaction } from "./loyaltyTransactionSchema";
+export { orderNumberCounter } from "./orderSchema";
 export { collection as collectionsTable, collectionProduct as collectionProductsTable } from "./collectionSchema";
 export { giftCard as giftCardsTable, giftCardReservation as giftCardReservationsTable, giftCardTransaction as giftCardTransactionsTable } from "./giftCardSchema";
 export * from "./accountSchema";

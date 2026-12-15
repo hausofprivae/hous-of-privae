@@ -19,7 +19,7 @@ export async function sendPaidOrderEmails(orderId: string) {
       if (sentAt) return;
       if (!order.checkoutSnapshot)
         throw new Error("Missing order email snapshot");
-      await sendOrderConfirmationEmail(order.checkoutSnapshot, recipient);
+      await sendOrderConfirmationEmail({ ...order.checkoutSnapshot, orderId: order.id, orderNumber: order.orderNumber }, recipient);
       await tx
         .update(orderTable)
         .set(

@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { indiaDate, isDispatchStatus } from "@/lib/orders/shipment";
 import {
   Table,
   TableBody,
@@ -41,12 +43,15 @@ export default function OrderDetails({
   initialDetail: AdminOrderDetail;
 }) {
   const router = useRouter();
-  const selectedId = initialDetail.id;
+  const selectedId = initialDetail.orderNumber;
   const [detail, setDetail] = useState<AdminOrderDetail>(initialDetail);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [status, setStatus] = useState("");
+  const [shipment, setShipment] = useState(initialDetail.shipment ?? {
+    courierName: "", trackingNumber: "", expectedDeliveryDate: "",
+  });
   const [busy, setBusy] = useState(false);
   const [reload, setReload] = useState(0);
 
@@ -65,6 +70,7 @@ export default function OrderDetails({
           throw new Error(result.message || "Could not load order details.");
         if (!controller.signal.aborted) {
           setDetail(result.order);
+          setShipment(result.order.shipment ?? { courierName: "", trackingNumber: "", expectedDeliveryDate: "" });
           setStatus("");
         }
       })
@@ -83,10 +89,10 @@ export default function OrderDetails({
     setError("");
     setNotice("");
     try {
-      const response = await fetch(`/api/admin/orders/${detail.id}/status`, {
+      const response = await fetch(`/api/admin/orders/${detail.orderNumber}/status`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status, expectedUpdatedAt: detail.updatedAt }),
+        body: JSON.stringify({ status, expectedUpdatedAt: detail.updatedAt, ...(isDispatchStatus(status) ? { shipment } : {}) }),
       });
       const result = await response.json();
       if (!response.ok)
@@ -110,7 +116,7 @@ export default function OrderDetails({
     setNotice("");
     try {
       const response = await fetch(
-        `/api/admin/orders/${detail.id}/notifications/${eventId}`,
+        `/api/admin/orders/${detail.orderNumber}/notifications/${eventId}`,
         { method: "POST" },
       );
       const result = await response.json();
@@ -180,30 +186,48 @@ export default function OrderDetails({
               the order’s new status.
             </p>
             {availableStatuses.length > 0 ? (
-              <div className="flex flex-col sm:flex-row gap-3">
-                <label className="sr-only" htmlFor="new-order-status">
-                  New order status
-                </label>
-                <select
-                  id="new-order-status"
-                  value={status}
-                  onChange={(event) => setStatus(event.target.value)}
-                  disabled={busy}
-                  className="h-10 rounded-md border bg-background px-3 text-sm flex-1 disabled:opacity-50"
-                >
-                  <option value="">Choose a new status</option>
-                  {availableStatuses.map((value) => (
-                    <option key={value} value={value}>
-                      {statusLabel(value)}
-                    </option>
-                  ))}
-                </select>
-                <Button
-                  onClick={changeStatus}
-                  disabled={!status || busy}
-                >
-                  {busy ? "Saving…" : "Update & email customer"}
-                </Button>
+              <div className="space-y-3">
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <label className="sr-only" htmlFor="new-order-status">
+                    New order status
+                  </label>
+                  <select
+                    id="new-order-status"
+                    value={status}
+                    onChange={(event) => setStatus(event.target.value)}
+                    disabled={busy}
+                    className="h-10 rounded-md border bg-background px-3 text-sm flex-1 disabled:opacity-50"
+                  >
+                    <option value="">Choose a new status</option>
+                    {availableStatuses.map((value) => (
+                      <option key={value} value={value}>
+                        {statusLabel(value)}
+                      </option>
+                    ))}
+                  </select>
+                  <Button
+                    onClick={changeStatus}
+                    disabled={!status || busy || (isDispatchStatus(status) && (!shipment.courierName.trim() || !shipment.trackingNumber.trim() || !shipment.expectedDeliveryDate))}
+                  >
+                    {busy ? "Saving…" : "Update & email customer"}
+                  </Button>
+                </div>
+                {isDispatchStatus(status) && (
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    <label htmlFor="dispatch-courier" className="text-xs space-y-2">
+                      <span>Courier name</span>
+                      <Input id="dispatch-courier" required maxLength={120} disabled={busy} value={shipment.courierName} onChange={event => setShipment({ ...shipment, courierName: event.target.value })} placeholder="e.g. Delhivery Express" />
+                    </label>
+                    <label htmlFor="dispatch-tracking" className="text-xs space-y-2">
+                      <span>Tracking number</span>
+                      <Input id="dispatch-tracking" required maxLength={100} disabled={busy} value={shipment.trackingNumber} onChange={event => setShipment({ ...shipment, trackingNumber: event.target.value })} />
+                    </label>
+                    <label htmlFor="dispatch-date" className="text-xs space-y-2">
+                      <span>Expected delivery</span>
+                      <Input id="dispatch-date" type="date" required min={indiaDate()} disabled={busy} value={shipment.expectedDeliveryDate} onChange={event => setShipment({ ...shipment, expectedDeliveryDate: event.target.value })} />
+                    </label>
+                  </div>
+                )}
               </div>
             ) : (
               <p className="text-sm">
@@ -224,6 +248,16 @@ export default function OrderDetails({
               </p>
             )}
           </section>
+          {detail.shipment && (
+            <section className="rounded-lg border p-4 space-y-3">
+              <h3 className="text-lg">Shipment</h3>
+              <dl className="grid gap-4 sm:grid-cols-3 text-sm">
+                <div><dt className="text-muted-foreground">Courier</dt><dd>{detail.shipment.courierName}</dd></div>
+                <div><dt className="text-muted-foreground">Tracking number</dt><dd className="break-all">{detail.shipment.trackingNumber}</dd></div>
+                <div><dt className="text-muted-foreground">Expected delivery</dt><dd>{new Date(`${detail.shipment.expectedDeliveryDate}T00:00:00+05:30`).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "long" })}</dd></div>
+              </dl>
+            </section>
+          )}
           <div className="grid gap-5 sm:grid-cols-2">
             <section className="rounded-lg border p-4">
               <h3 className="text-lg mb-2">Customer</h3>

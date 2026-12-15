@@ -1,11 +1,12 @@
 import { orderItemsTable, orderTable } from "@/db/schema";
 import { db } from "./db";
+import { allocateOrderNumber } from "./orders/number";
 
 export const createNewMasterOrder = async (order: any) => {
   try {
     const result = await db
       .insert(orderTable)
-      .values({ totalAmountPaid: 0, ...order })
+      .values({ totalAmountPaid: 0, ...order, orderNumber: await allocateOrderNumber() })
       .returning();
       return result ? result[0]?.id : null;
   } catch (error) {

@@ -427,6 +427,7 @@ export async function refreshCircleAccount(
   const rows = await tx
     .select({
       reward: circleOrderReward,
+      orderNumber: orderTable.orderNumber,
       status: orderTable.status,
       updatedAt: orderTable.updatedAt,
     })
@@ -437,7 +438,7 @@ export async function refreshCircleAccount(
       asc(circleOrderReward.qualifyingAt),
       asc(circleOrderReward.createdAt),
     );
-  for (const { reward, status, updatedAt } of rows) {
+  for (const { reward, status, updatedAt, orderNumber } of rows) {
     if (["cancelled", "returned"].includes(status)) {
       if (reward.status === "available")
         await reverseCircleAward(
@@ -445,7 +446,7 @@ export async function refreshCircleAccount(
           user.id,
           reward.normalPoints,
           `circle:order:${reward.orderId}:reversal`,
-          `Points reversed for returned order ${reward.orderId}`,
+          `Points reversed for returned order ${orderNumber}`,
           { sourceKey: `order:${reward.orderId}:reward` },
         );
       if (reward.status !== "reversed") {
@@ -479,7 +480,7 @@ export async function refreshCircleAccount(
         "order",
         `order:${reward.orderId}:reward`,
         addCircleMonths(qualifyingAt, 24),
-        `Earned points from order ${reward.orderId}`,
+        `Earned points from order ${orderNumber}`,
         {
           type: "order_reward",
           orderId: reward.orderId,
@@ -619,7 +620,7 @@ export async function settleCircleOrder(
       points: -points,
       balanceAfter: user.loyaltyPoints - points,
       orderId: order.id,
-      description: `Used points for order ${order.id}`,
+      description: `Used points for order ${order.orderNumber}`,
       referenceKey: `order:${order.id}:redemption`,
     });
   }
@@ -885,7 +886,7 @@ export async function settleLegacyOrderInCircle(
         points: -redeemed,
         balanceAfter: user.loyaltyPoints - redeemed,
         orderId: order.id,
-        description: `Used points for order ${order.id}`,
+        description: `Used points for order ${order.orderNumber}`,
         referenceKey: `order:${order.id}:redemption`,
       });
   }
@@ -897,7 +898,7 @@ export async function settleLegacyOrderInCircle(
     "legacy_order",
     `legacy-order:${order.id}:reward`,
     null,
-    `Earned points from an earlier programme checkout ${order.id}`,
+    `Earned points from an earlier programme checkout ${order.orderNumber}`,
     { type: "order_reward", orderId: order.id },
   );
 }

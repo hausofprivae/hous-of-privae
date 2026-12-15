@@ -177,6 +177,7 @@ export async function getPendingGiftCardCheckout(
     const [pending] = await database
       .select({
         id: orderTable.id,
+        orderNumber: orderTable.orderNumber,
         points: orderTable.loyaltyPointsRedeemed,
         amount: orderTable.expectedAmountPaise,
         subtotalAmount: orderTable.subtotalAmount,
