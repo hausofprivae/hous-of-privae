@@ -62,12 +62,14 @@ export default function AboutPage() {
 
       {/* Centered Content Below the Image */}
       <section className="container mx-auto px-4 py-16 md:py-24">
-        <div className="mx-auto max-w-3xl text-center">
-          <p className="eyebrow mb-3">Our Belief</p>
-          <h1 className="font-heading text-4xl md:text-6xl leading-tight">
-            Luxury, the Slow Way
+        <div className="mx-auto max-w-6xl text-center">
+          <h1 className="font-heading text-4xl md:text-6xl leading-tight text-primary">
+            A House Built on Quiet Conviction
           </h1>
           <div className="section-rule my-8" />
+          <h2 className="font-heading text-3xl md:text-4xl italic text-gold mb-6 md:mb-8">
+            Luxury, the Slow Way
+          </h2>
           <div className="prose-editorial mx-auto max-w-2xl text-center">
             <p>
               We make in small batches, the slow way. Home-grown silks and fine
