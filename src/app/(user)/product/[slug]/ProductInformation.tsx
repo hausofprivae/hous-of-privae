@@ -46,8 +46,8 @@ import {
   Share2Icon,
   Trash2,
   Truck,
+  Globe,
   RotateCcw,
-  Shield,
 } from "lucide-react";
 import { ButtonGroup, ButtonGroupText } from "@/components/ui/button-group";
 import { Button } from "@/components/ui/button";
@@ -918,20 +918,20 @@ const ProductAbout = ({ productData }: { productData: Product }) => {
         </div>
         <div className="bg-[#f9f9f9] py-4 flex flex-col items-center gap-1">
           <span className="text-primary mb-1">
-            <RotateCcw />
+            <Globe />
           </span>
-          <span className=" text-neutral-700">5-Day Returns (India)</span>
+          <span className=" text-neutral-700">Complimentary Shipping</span>
           <span className="text-[9px] capitalize text-neutral-600">
-            From Delivery
+            Across the World
           </span>
         </div>
         <div className="bg-[#f9f9f9] py-4 flex flex-col items-center gap-1">
           <span className="text-primary mb-1">
-            <Shield />
+            <RotateCcw />
           </span>
-          <span className=" text-neutral-700">Authentic</span>
+          <span className=" text-neutral-700">5-Day Returns</span>
           <span className="text-[9px] capitalize text-neutral-600">
-            100% Genuine
+            From Delivery
           </span>
         </div>
       </div>
